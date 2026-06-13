@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vértice Cero — De la idea al proyecto en 48 horas</title>
+<link rel="icon" type="image/png" href="vertice-logo.png">
+<link rel="apple-touch-icon" href="vertice-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#066CF4;
+  --azul-claro:#619EEF;
+  --verde:#B4FC44;
+  --verde-claro:#C3FF67;
+  --gris:#707070;
+  --gris-bg:#EAEAEA;
+  --gris-bg2:#E2E2E2;
+  --negro:#0B0B0B;
+  --blanco:#FFFFFF;
+  --display:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --body:'Inter',-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--gris-bg);
+  color:var(--negro);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+
+/* ---------- DECK (horizontal) ---------- */
+.deck{
+  display:flex;
+  flex-direction:row;
+  height:100vh;
+  width:100vw;
+  overflow-x:scroll;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+}
+.deck::-webkit-scrollbar{display:none}
+.deck{-ms-overflow-style:none;scrollbar-width:none}
+
+.slide{
+  position:relative;
+  min-width:100vw;
+  width:100vw;
+  height:100vh;
+  flex:0 0 100vw;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(48px,7vh,90px) clamp(28px,7vw,110px);
+  overflow:hidden;
+}
+.slide-inner{width:100%;max-width:1280px;margin:0 auto;position:relative;z-index:2}
+
+/* backgrounds */
+.bg-gris{background:var(--gris-bg)}
+.bg-azul{background:var(--azul);color:var(--blanco)}
+.bg-verde{background:var(--verde);color:var(--negro)}
+.bg-oscuro{background:var(--negro);color:var(--blanco)}
+
+/* top brand bar */
+.brandbar{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:clamp(20px,3.2vh,34px) clamp(28px,7vw,110px);
+  font-size:.82rem;font-weight:600;letter-spacing:.2px;z-index:5;
+  opacity:.85;
+}
+.brandbar .r{font-weight:700}
+.bg-azul .brandbar,.bg-verde .brandbar,.bg-oscuro .brandbar{color:inherit}
+
+/* ---------- TYPO ---------- */
+.kicker{
+  font-family:var(--body);
+  font-weight:700;text-transform:uppercase;letter-spacing:2.5px;
+  font-size:.78rem;margin-bottom:22px;color:var(--azul);
+  display:inline-flex;align-items:center;gap:10px;
+}
+.bg-azul .kicker,.bg-oscuro .kicker{color:var(--verde)}
+.bg-verde .kicker{color:var(--azul)}
+.kicker::before{content:"";width:26px;height:2px;background:currentColor;display:inline-block}
+
+h1.display{
+  font-family:var(--display);
+  font-weight:800;line-height:.92;letter-spacing:-2px;
+  text-transform:uppercase;
+  font-size:clamp(3.4rem,11vw,9rem);
+}
+h2.title{
+  font-family:var(--display);
+  font-weight:800;line-height:.95;letter-spacing:-1.5px;
+  text-transform:uppercase;
+  font-size:clamp(2.4rem,6.2vw,5.2rem);
+  margin-bottom:14px;
+}
+.sub{font-size:clamp(1.05rem,1.7vw,1.5rem);font-weight:500;max-width:780px;line-height:1.45}
+.lead{font-size:clamp(1rem,1.35vw,1.18rem);line-height:1.6;font-weight:400;max-width:720px;color:#2a2a2a}
+.bg-azul .lead,.bg-oscuro .lead{color:rgba(255,255,255,.9)}
+.bg-verde .lead{color:#15280a}
+.outline-word{color:transparent;-webkit-text-stroke:2px currentColor}
+
+/* ---------- PORTADA ---------- */
+#portada{justify-content:flex-start;padding-top:0;padding-bottom:0;display:grid;grid-template-columns:1fr 1.25fr;gap:0}
+#portada .left{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(40px,8vh,90px) clamp(28px,4vw,70px)}
+#portada .right{
+  background:var(--verde);
+  border-radius:60px 0 0 60px;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(40px,6vw,90px);position:relative;
+}
+#portada .right::after{content:"";position:absolute;left:0;right:0;top:48%;height:1px;background:rgba(255,255,255,.55)}
+#portada h1{color:var(--negro)}
+#portada .right .cta-line{color:var(--azul);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:clamp(1rem,2vw,1.6rem);margin-top:26px}
+.arrow-ne{position:absolute;top:clamp(36px,8vh,80px);right:clamp(40px,6vw,90px);width:clamp(60px,7vw,110px);height:clamp(60px,7vw,110px)}
+
+/* ---------- GRID 3 ---------- */
+.cols{display:grid;gap:clamp(26px,4vw,60px)}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-2{grid-template-columns:repeat(2,1fr)}
+.col h3{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.4rem,2.4vw,2rem);letter-spacing:-.5px;margin-bottom:16px}
+.col p{font-size:1rem;line-height:1.55;color:#333;text-align:justify}
+.bg-azul .col p,.bg-oscuro .col p{color:rgba(255,255,255,.88)}
+.quote-band{margin-top:clamp(34px,5vh,56px);font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(1.3rem,2.6vw,2rem);text-align:center;letter-spacing:-.5px}
+
+/* ---------- STATS / PROBLEMA ---------- */
+.problema-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stat-card{background:var(--blanco);border-radius:22px;padding:30px 26px;border-left:6px solid var(--azul)}
+.stat-card .big{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,5vw,4rem);line-height:1;color:var(--azul);letter-spacing:-2px}
+.stat-card.alt .big{color:#e11d48}
+.stat-card.alt{border-left-color:#e11d48}
+.stat-card p{font-size:.92rem;font-weight:500;margin-top:10px;color:#333}
+
+/* tabla problema/solucion */
+.pairs{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(14px,3vw,40px)}
+.pair .p1{background:rgba(255,255,255,.85);color:var(--negro);border-radius:40px;padding:16px 26px;font-weight:600;font-size:clamp(.9rem,1.1vw,1.02rem)}
+.pair .p2{color:var(--azul);font-weight:700;font-size:clamp(.9rem,1.1vw,1.02rem);padding-left:6px}
+.bg-verde .pair .p2{color:var(--azul)}
+.pair .ar{color:var(--azul);font-weight:900;font-size:1.4rem}
+
+/* ---------- MODULOS ---------- */
+.modgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(30px,5vh,50px)}
+.mod{
+  background:var(--azul);color:var(--blanco);border-radius:26px;
+  padding:30px 24px;display:flex;flex-direction:column;min-height:300px;
+}
+.mod:nth-child(2){background:#2f7df6}
+.mod:nth-child(3){background:#5a9bf3}
+.mod:nth-child(4){background:var(--azul-claro)}
+.mod .num{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.85;margin-bottom:8px}
+.mod h4{font-family:var(--display);font-weight:800;font-size:1.3rem;margin-bottom:6px;line-height:1.05}
+.mod .when{font-size:.72rem;font-weight:600;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;display:inline-block;width:fit-content;margin-bottom:16px}
+.mod p{font-size:.9rem;line-height:1.5;opacity:.92;margin-top:auto}
+.flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.flow .node{background:var(--blanco);border:2px solid var(--azul);color:var(--azul);font-weight:700;padding:12px 22px;border-radius:40px;font-size:.95rem}
+.bg-verde .flow .node{border-color:var(--azul)}
+.flow .sep{color:var(--azul);font-weight:900;font-size:1.3rem}
+
+/* ---------- EJES / PARTICIPANTES ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
+.panel-verde{background:var(--verde);border-radius:40px;padding:clamp(34px,4vw,56px);color:var(--negro)}
+.panel-verde h4{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:1.4rem;margin:0 0 10px}
+.panel-verde p{font-size:1.02rem;line-height:1.55;margin-bottom:22px;color:#15280a}
+.ejes-list{display:flex;flex-direction:column;gap:16px}
+.eje{background:var(--blanco);border-radius:40px;padding:18px 28px;font-weight:700;font-size:clamp(1rem,1.3vw,1.2rem);display:flex;align-items:center;gap:16px}
+.eje .n{color:var(--azul);font-family:var(--display);font-weight:800}
+.eje .ic{font-size:1.4rem}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,40px);text-align:center;margin-top:clamp(30px,5vh,50px)}
+.kpi .num{font-family:var(--display);font-weight:800;font-size:clamp(3rem,7vw,6rem);line-height:.9;color:var(--verde);letter-spacing:-3px}
+.kpi .lbl{font-size:.95rem;color:rgba(255,255,255,.78);margin-top:14px;line-height:1.4;font-weight:500;max-width:200px;margin-inline:auto}
+
+/* ---------- ENTREGABLES ---------- */
+.entgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--azul);border-radius:30px;overflow:hidden;margin-top:clamp(28px,4vh,46px)}
+.ent{padding:clamp(26px,2.4vw,40px) clamp(18px,1.6vw,28px);color:var(--blanco);border-right:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column}
+.ent:last-child{border-right:none}
+.ent .ti{font-family:var(--display);font-weight:800;font-size:1.18rem;margin-bottom:14px}
+.ent p{font-size:.86rem;line-height:1.5;opacity:.9}
+.ent .ic{font-size:1.8rem;margin-top:18px}
+
+/* ---------- DIFERENCIAL ---------- */
+.dif{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:center}
+.dif ul{list-style:none;display:flex;flex-direction:column;gap:22px}
+.dif li{position:relative;padding-left:34px;font-size:1.02rem;line-height:1.55;color:#333}
+.dif li::before{content:"";position:absolute;left:0;top:8px;width:14px;height:14px;background:var(--verde);border-radius:4px;transform:rotate(45deg)}
+.dif li strong{color:var(--negro)}
+.dif-visual{background:var(--gris-bg2);border-radius:30px;min-height:340px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dif-card{background:var(--azul);color:var(--blanco);width:62%;aspect-ratio:1.6/1;border-radius:14px;transform:rotate(-18deg);display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 30px 60px rgba(6,108,244,.35)}
+.dif-card span{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.5rem;line-height:1}
+.big-diff{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(3rem,8vw,7rem);color:var(--verde);letter-spacing:-3px;line-height:.85;margin-top:30px}
+
+/* ---------- ALIADOS ---------- */
+.eco{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin:clamp(26px,4vh,44px) 0}
+.eco-col{display:flex;flex-direction:column;align-items:center;text-align:center}
+.eco-top{background:var(--verde);color:var(--negro);width:100%;border-radius:120px 120px 0 0;padding:32px 20px 50px;font-family:var(--display);font-weight:800;font-size:1.3rem;text-transform:uppercase}
+.eco-bot{background:var(--azul);color:var(--blanco);width:100%;border-radius:0 0 120px 120px;padding:30px 20px 40px;margin-top:-24px;font-weight:700;font-size:1.05rem}
+.aliados-foot{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.aliados-foot h4{font-family:var(--display);text-transform:uppercase;font-weight:800;font-size:1rem;letter-spacing:.5px;margin-bottom:8px;color:var(--azul)}
+.aliados-foot p{font-size:1rem;line-height:1.5;color:#333}
+
+/* ---------- BENEFICIOS ---------- */
+.benef{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:clamp(28px,4vh,46px)}
+.bcard{background:var(--blanco);border-radius:26px;padding:34px 30px;border-top:6px solid var(--verde)}
+.bcard .bn{font-family:var(--display);font-weight:800;color:var(--azul);font-size:2.2rem;line-height:1;margin-bottom:14px}
+.bcard h4{font-size:1.15rem;font-weight:700;margin-bottom:8px}
+.bcard p{font-size:.92rem;line-height:1.5;color:#444}
+.roi{margin-top:clamp(26px,4vh,42px);background:rgba(6,108,244,.06);border:2px dashed var(--azul);border-radius:24px;padding:30px 34px;display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+.roi .roin{font-family:var(--display);font-weight:800;color:var(--azul);font-size:clamp(2.4rem,4vw,3.4rem);letter-spacing:-2px;white-space:nowrap}
+.roi p{font-size:1rem;line-height:1.55;color:#333;flex:1;min-width:300px}
+
+/* ---------- GRACIAS ---------- */
+#gracias{padding:0;display:grid;grid-template-columns:1.15fr 1fr}
+#gracias .l{background:var(--azul);color:var(--blanco);display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,6vw,90px);position:relative;border-radius:0 80px 80px 0}
+#gracias .r{background:var(--gris-bg);position:relative;display:flex;align-items:flex-end;justify-content:flex-end;padding:clamp(40px,5vw,80px)}
+#gracias h1{font-size:clamp(3.5rem,11vw,9rem);line-height:.9}
+#gracias .mail{display:flex;align-items:center;gap:16px;margin-top:40px;font-size:clamp(1rem,1.6vw,1.4rem);font-weight:600}
+#gracias .mail .env{width:46px;height:34px;flex-shrink:0}
+.star{position:absolute;width:clamp(220px,30vw,460px);height:clamp(220px,30vw,460px);left:-12%;top:50%;transform:translateY(-50%);color:var(--verde)}
+#gracias .tag{position:absolute;top:clamp(30px,5vh,60px);right:clamp(36px,5vw,70px);font-family:var(--display);font-weight:800;letter-spacing:.5px}
+.ig-link{position:absolute;bottom:clamp(36px,6vh,70px);right:clamp(36px,5vw,70px);display:inline-flex;align-items:center;gap:14px;background:var(--azul);color:var(--blanco);text-decoration:none;font-weight:700;font-size:clamp(1rem,1.4vw,1.25rem);padding:16px 26px;border-radius:50px;box-shadow:0 14px 30px rgba(6,108,244,.3);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.ig-link:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 20px 40px rgba(6,108,244,.4)}
+.ig-link svg{width:26px;height:26px;flex-shrink:0}
+.dl-btn{display:inline-flex;align-items:center;gap:12px;margin-top:26px;background:var(--verde);color:var(--negro);text-decoration:none;font-weight:800;font-size:clamp(.95rem,1.3vw,1.15rem);padding:16px 28px;border-radius:50px;width:fit-content;box-shadow:0 14px 30px rgba(180,252,68,.35);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.dl-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 20px 40px rgba(180,252,68,.5)}
+.dl-btn svg{width:22px;height:22px;flex-shrink:0}
+
+/* ---------- NAV DOTS ---------- */
+.nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:row;gap:13px}
+.nav a{width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.22);transition:.3s;display:block}
+.nav a.active{background:var(--azul);transform:scale(1.5)}
+.scroll-hint{position:absolute;bottom:34px;right:clamp(28px,5vw,70px);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:flex;flex-direction:row;align-items:center;gap:12px;animation:bob 1.8s ease-in-out infinite;z-index:5}
+.scroll-hint .ln{width:34px;height:1px;background:currentColor;opacity:.5}
+@keyframes bob{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+
+/* ---------- REVEAL ANIM (framer-like) ---------- */
+[data-anim]{opacity:0;transform:translateY(42px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+[data-anim="scale"]{transform:translateY(0) scale(.92)}
+[data-anim="left"]{transform:translateX(-50px)}
+[data-anim="right"]{transform:translateX(50px)}
+.in [data-anim],[data-anim].in{opacity:1;transform:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1024px){
+  .cols-3,.modgrid,.kpis,.entgrid,.eco,.benef{grid-template-columns:1fr 1fr}
+  .ent{border-right:none;border-bottom:1px solid rgba(255,255,255,.18)}
+}
+@media(max-width:760px){
+  .slide{padding:90px 24px 70px}
+  #portada,#gracias{grid-template-columns:1fr}
+  #portada .right{border-radius:40px 40px 0 0}
+  #gracias .l{border-radius:0 0 50px 50px}
+  .cols-3,.cols-2,.problema-grid,.modgrid,.split,.kpis,.entgrid,.eco,.benef,.dif,.aliados-foot{grid-template-columns:1fr}
+  .pair{grid-template-columns:1fr}.pair .ar{display:none}.pair .p2{padding-left:0}
+  .stat-cards{grid-template-columns:1fr 1fr}
+  .nav{display:none}
+  .arrow-ne{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav"></nav>
+
+<div class="deck" id="deck">
+
+  <!-- 1. PORTADA -->
+  <section class="slide bg-gris" id="portada" data-name="Inicio">
+    <div class="left">
+      <div data-anim>
+        <div style="font-family:var(--display);font-weight:800;font-size:1.05rem">GLOBAL SHAPERS</div>
+        <div style="color:var(--gris);font-weight:500">Córdoba, Argentina</div>
+      </div>
+      <div data-anim="scale" style="margin:30px 0">
+        <img src="vertice-logo.png" alt="Logo Vértice Cero" style="width:clamp(180px,18vw,260px);height:auto;display:block">
+      </div>
+      <div data-anim>
+        <div style="color:var(--gris);font-weight:500">Presentación</div>
+        <div style="font-family:var(--display);font-weight:800;font-size:1.15rem">Vértice Cero</div>
+      </div>
+    </div>
+    <div class="right">
+      <svg class="arrow-ne" viewBox="0 0 100 100" fill="none" data-anim="scale">
+        <path d="M22 78 L78 22 M44 22 L78 22 L78 56" stroke="var(--azul)" stroke-width="7" stroke-linecap="square"/>
+      </svg>
+      <h1 class="display" data-anim>VÉRTICE<br>CERO</h1>
+      <div class="cta-line" data-anim>De la idea al proyecto en 48 horas</div>
+    </div>
+    <div class="scroll-hint" style="color:var(--gris)"><span>Scroll</span><span class="ln"></span></div>
+  </section>
+
+  <!-- 2. QUÉ ES -->
+  <section class="slide bg-gris" data-name="Qué es">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <h2 class="title" data-anim>¿Qué es<br>Vértice Cero?</h2>
+      <div class="cols cols-3" style="margin-top:clamp(28px,4vh,48px)">
+        <div class="col" data-anim>
+          <h3>Concepto</h3>
+          <p>Vértice 0 es un hackatón de 48 horas diseñado para transformar ideas sociales abstractas en iniciativas técnicas, robustas y financiables.</p>
+        </div>
+        <div class="col" data-anim style="transition-delay:.12s">
+          <h3>Propósito</h3>
+          <p>Fortalecer la sociedad civil de Córdoba eliminando las barreras que impiden que proyectos con buen propósito consigan los recursos necesarios para ejecutarse.</p>
+        </div>
+        <div class="col" data-anim style="transition-delay:.24s">
+          <h3>Origen</h3>
+          <p>Nace dentro de la comunidad de Global Shapers Córdoba como una evolución crítica de los modelos de hackatón tradicionales, actuando como puente entre el talento joven y el ecosistema público y privado.</p>
+        </div>
+      </div>
+      <p class="quote-band" data-anim style="transition-delay:.3s">No generamos "ideas lindas". Generamos proyectos con viabilidad técnica inmediata.</p>
+    </div>
+  </section>
+
+  <!-- 3. EL PROBLEMA -->
+  <section class="slide bg-verde" data-name="El problema">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>El Desafío del Tercer Sector</div>
+      <div class="problema-grid">
+        <div data-anim="left">
+          <h2 class="title" style="color:var(--negro)">El Problema</h2>
+          <p class="lead">Las Organizaciones de la Sociedad Civil y los proyectos liderados por jóvenes en Córdoba carecen de herramientas técnicas para estructurar propuestas viables, medibles y atractivas para la captación de fondos. Así, ideas de alto impacto social quedan en el camino por falta de una ingeniería de implementación profesionalizada.</p>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card alt" data-anim="scale">
+            <div class="big" data-count="88" data-suffix="%">0%</div>
+            <p>de las OSC argentinas sufren problemas de financiamiento.</p>
+          </div>
+          <div class="stat-card alt" data-anim="scale" style="transition-delay:.15s">
+            <div class="big" data-count="-33" data-suffix="%">0%</div>
+            <p>de caída en la Ayuda Oficial al Desarrollo global.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PROBLEMAS QUE RESUELVE -->
+  <section class="slide bg-verde" data-name="Resuelve">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <h2 class="title" style="color:var(--negro)" data-anim>Problemas que<br>resuelve</h2>
+      <div class="pairs" style="margin-top:clamp(24px,4vh,40px)">
+        <div class="pair" data-anim>
+          <div class="p1">Los hackatones tradicionales no logran resultados sostenibles.</div>
+          <div class="ar">→</div>
+          <div class="p2">Ofrece un modelo con rigor técnico desde el inicio.</div>
+        </div>
+        <div class="pair" data-anim style="transition-delay:.1s">
+          <div class="p1">Las ideas sociales no hablan el lenguaje de los financiadores.</div>
+          <div class="ar">→</div>
+          <div class="p2">Forma proyectos alineados con requisitos del sector público y privado.</div>
+        </div>
+        <div class="pair" data-anim style="transition-delay:.2s">
+          <div class="p1">El talento joven está desconectado del ecosistema institucional.</div>
+          <div class="ar">→</div>
+          <div class="p2">Actúa como sincronizador entre jóvenes, Estado, empresa y academia.</div>
+        </div>
+        <div class="pair" data-anim style="transition-delay:.3s">
+          <div class="p1">Falta de capacidades técnicas en gestión de proyectos sociales.</div>
+          <div class="ar">→</div>
+          <div class="p2">Transfiere herramientas concretas: presupuesto, métricas, roadmap.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CÓMO FUNCIONA / METODOLOGÍA -->
+  <section class="slide bg-gris" data-name="Metodología">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>Metodología ágil · Formato Hackatón</div>
+      <h2 class="title" data-anim>¿Cómo funciona?</h2>
+      <p class="lead" data-anim>Una inmersión total de 48 horas estructurada en cuatro etapas, con un Facilitador Experto asignado por proyecto durante todo el proceso.</p>
+      <div class="modgrid">
+        <div class="mod" data-anim="scale">
+          <div class="num">Módulo 1 · Día 1 AM</div>
+          <h4>Diagnóstico</h4>
+          <span class="when">Identidad</span>
+          <p>Árbol de Problemas + Análisis PEST para comprender causas, efectos y contexto cordobés.</p>
+        </div>
+        <div class="mod" data-anim="scale" style="transition-delay:.1s">
+          <div class="num">Módulo 2 · Día 1 PM</div>
+          <h4>Diseño</h4>
+          <span class="when">Validación</span>
+          <p>Matriz de Valor vs. Complejidad para validar y filtrar la solución más eficiente.</p>
+        </div>
+        <div class="mod" data-anim="scale" style="transition-delay:.2s">
+          <div class="num">Módulo 3 · Día 2 AM</div>
+          <h4>Ingeniería</h4>
+          <span class="when">Implementación</span>
+          <p>Desarrollo técnico con Teoría de Cambio, Diagrama de Gantt y Mapeo de Alianzas.</p>
+        </div>
+        <div class="mod" data-anim="scale" style="transition-delay:.3s">
+          <div class="num">Módulo 4 · Día 2 PM</div>
+          <h4>Pitch</h4>
+          <span class="when">Evaluación</span>
+          <p>Evaluación FODA + presentación formal de alto impacto ante mesa evaluadora.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PARTICIPANTES Y EJES -->
+  <section class="slide bg-gris" data-name="Ejes">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <h2 class="title" data-anim>Participantes <span style="color:var(--verde);-webkit-text-stroke:1px var(--gris)">y ejes</span></h2>
+      <div class="split" style="margin-top:clamp(20px,3vh,36px)">
+        <div class="panel-verde" data-anim="left">
+          <h4>¿Quiénes participan?</h4>
+          <p>Jóvenes de 18 a 30 años, residentes en Córdoba, que formen parte de organizaciones (formales o informales) y cuenten con una idea o proyecto social activo.</p>
+          <h4>Formato de equipo</h4>
+          <p style="margin-bottom:0">Equipos de 2 a 4 personas, priorizando agilidad y diversidad de roles.</p>
+        </div>
+        <div class="ejes-list" data-anim="right">
+          <div class="eje"><span class="ic">💼</span><span class="n">01</span> Desarrollo Social — Pobreza y Hábitat</div>
+          <div class="eje"><span class="ic">🎓</span><span class="n">02</span> Educación y Juventud</div>
+          <div class="eje"><span class="ic">⚖️</span><span class="n">03</span> Derechos Humanos e Inclusión</div>
+          <div class="eje"><span class="ic">🌱</span><span class="n">04</span> Ambiente</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. RESULTADOS / KPI -->
+  <section class="slide bg-oscuro" data-name="Resultados">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>Ciclo anual · Una edición</div>
+      <h2 class="title" style="color:var(--blanco)" data-anim>Resultados<br>esperados</h2>
+      <div class="kpis">
+        <div class="kpi" data-anim="scale">
+          <div class="num" data-count="48" data-suffix="hs">0</div>
+          <div class="lbl">De trabajo colaborativo puro</div>
+        </div>
+        <div class="kpi" data-anim="scale" style="transition-delay:.12s">
+          <div class="num" data-count="20">0</div>
+          <div class="lbl">Hojas de ruta de proyecto confeccionadas</div>
+        </div>
+        <div class="kpi" data-anim="scale" style="transition-delay:.24s">
+          <div class="num" data-count="100" data-prefix="+">0</div>
+          <div class="lbl">Jóvenes líderes activos vinculados</div>
+        </div>
+        <div class="kpi" data-anim="scale" style="transition-delay:.36s">
+          <div class="num">1:1</div>
+          <div class="lbl">Mentoría exclusiva por facilitador</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ENTREGABLES -->
+  <section class="slide bg-gris" data-name="Entregables">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>Entregables</div>
+      <h2 class="title" data-anim>¿Qué se lleva<br>cada equipo?</h2>
+      <p class="lead" data-anim>Al finalizar las 48 horas, cada equipo egresa con un paquete ejecutable listo para implementar de forma autónoma.</p>
+      <div class="entgrid">
+        <div class="ent" data-anim="scale"><div class="ti">Pitch completo</div><p>Desde la evidencia del problema hasta la viabilidad financiera.</p><div class="ic">⚡</div></div>
+        <div class="ent" data-anim="scale" style="transition-delay:.08s"><div class="ti">Hoja de Ruta</div><p>Roadmap de implementación con responsables asignados.</p><div class="ic">📍</div></div>
+        <div class="ent" data-anim="scale" style="transition-delay:.16s"><div class="ti">Métricas</div><p>De impacto definidas con indicadores claros para medir resultados.</p><div class="ic">📈</div></div>
+        <div class="ent" data-anim="scale" style="transition-delay:.24s"><div class="ti">Capacidades</div><p>Técnicas transferidas: gestión presupuestaria y diseño de impacto.</p><div class="ic">🧠</div></div>
+        <div class="ent" data-anim="scale" style="transition-delay:.32s"><div class="ti">Red de contactos</div><p>Vínculos con el ecosistema público, privado y académico.</p><div class="ic">🤝</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. DIFERENCIAL -->
+  <section class="slide bg-gris" data-name="Diferencial">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="dif">
+        <div data-anim="left">
+          <h2 class="title">¿Por qué es distinto?</h2>
+          <ul>
+            <li><strong>Lenguaje de sincronización:</strong> diseñado para cumplir con las restricciones y requerimientos reales del sector público y privado de Córdoba.</li>
+            <li><strong>Transferencia técnica directa:</strong> los participantes adquieren capacidades críticas que antes no poseían, no solo un proyecto.</li>
+            <li><strong>Seguimiento post-evento:</strong> Vértice 0 acompaña a los proyectos para obtener métricas precisas sobre su funcionamiento y escalabilidad.</li>
+          </ul>
+          <div class="big-diff">Diferencial</div>
+        </div>
+        <div class="dif-visual" data-anim="right">
+          <div class="dif-card"><span>Vértice<br>Cero</span></div>
+        </div>
+      </div>
+      <p class="lead" data-anim style="margin-top:24px;font-weight:600">Vértice 0 no es el final — es la etapa de incubación intensiva que precede a la implementación autónoma.</p>
+    </div>
+  </section>
+
+  <!-- 10. POR QUÉ ASOCIARSE -->
+  <section class="slide bg-gris" data-name="Asociarse">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>Propuesta de Alianza Estratégica</div>
+      <h2 class="title" data-anim>¿Por qué asociarse?</h2>
+      <div class="benef">
+        <div class="bcard" data-anim="scale">
+          <div class="bn">01</div>
+          <h4>Co-branding de impacto</h4>
+          <p>Presencia de marca ante una red activa de jóvenes profesionales y líderes comunitarios de Córdoba.</p>
+        </div>
+        <div class="bcard" data-anim="scale" style="transition-delay:.12s">
+          <div class="bn">02</div>
+          <h4>Sincronización del ecosistema</h4>
+          <p>Lenguaje unificado compatible con la gestión por resultados del sector público y corporativo internacional.</p>
+        </div>
+        <div class="bcard" data-anim="scale" style="transition-delay:.24s">
+          <div class="bn">03</div>
+          <h4>Proyectos filtrados</h4>
+          <p>Cartera de iniciativas viables, auditables y listas para ser patrocinadas bajo RSE o inversión social.</p>
+        </div>
+      </div>
+      <div class="roi" data-anim>
+        <div class="roin">×4.5</div>
+        <p><strong>Retorno Social Estimado (ROI Social):</strong> al dotar a las organizaciones de metodologías técnicas rigurosas, se proyecta una movilización de recursos externos equivalente a 4.5 veces el costo operativo de la incubadora en los primeros 6 meses.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. ALIADOS E IMPACTO -->
+  <section class="slide bg-gris" data-name="Aliados">
+    <div class="brandbar"><span>Vértice Cero × Global Shapers Córdoba</span><span class="r">@verticecer0</span></div>
+    <div class="slide-inner">
+      <div class="kicker" data-anim>El ecosistema que buscamos construir</div>
+      <h2 class="title" data-anim>Aliados e impacto</h2>
+      <div class="eco">
+        <div class="eco-col" data-anim="scale">
+          <div class="eco-top">Sector<br>Público</div>
+          <div class="eco-bot">Validación institucional</div>
+        </div>
+        <div class="eco-col" data-anim="scale" style="transition-delay:.12s">
+          <div class="eco-top">Sector<br>Privado</div>
+          <div class="eco-bot">Financiamiento y mentoría</div>
+        </div>
+        <div class="eco-col" data-anim="scale" style="transition-delay:.24s">
+          <div class="eco-top">Academia<br>y ONGs</div>
+          <div class="eco-bot">Soporte técnico y territorial</div>
+        </div>
+      </div>
+      <div class="aliados-foot" data-anim>
+        <div>
+          <h4>Posibles alianzas</h4>
+          <p>CAF · CENITAL · FUNDAR · CIPPEC · UNICEF · UN Youth Office · Universidad Siglo XXI · Legislatura de la Provincia de Córdoba</p>
+        </div>
+        <div>
+          <h4>Impacto esperado</h4>
+          <p>Generar una cartera de proyectos sociales en Córdoba técnicamente infalibles y listos para escalar regionalmente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. GRACIAS / CTA -->
+  <section class="slide" id="gracias" data-name="Gracias">
+    <div class="l">
+      <h1 class="display" data-anim>Gracias</h1>
+      <p class="lead" data-anim style="color:rgba(255,255,255,.9);margin-top:20px;max-width:480px">Impulsado por Global Shapers Community Córdoba, una iniciativa del World Economic Forum. Sincronicemos recursos para profesionalizar el cambio social.</p>
+      <div class="mail" data-anim>
+        <svg class="env" viewBox="0 0 46 34" fill="none"><rect x="2" y="2" width="42" height="30" rx="3" stroke="#fff" stroke-width="3"/><path d="M3 4 L23 19 L43 4" stroke="#fff" stroke-width="3"/></svg>
+        verticecero0@gmail.com
+      </div>
+      <a class="dl-btn" href="Vertice-Cero-Documento.pdf" download data-anim>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Descargar documento (PDF)
+      </a>
+    </div>
+    <div class="r">
+      <div class="tag" data-anim>VÉRTICE CERO</div>
+      <svg class="star" viewBox="0 0 200 200" fill="currentColor" data-anim="scale">
+        <path d="M100 0 C108 70 130 92 200 100 C130 108 108 130 100 200 C92 130 70 108 0 100 C70 92 92 70 100 0 Z"/>
+      </svg>
+      <a class="ig-link" href="https://instagram.com/verticecer0" target="_blank" rel="noopener" data-anim>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2"/>
+          <circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/>
+        </svg>
+        @verticecer0
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const deck=document.getElementById('deck');
+const slides=[...document.querySelectorAll('.slide')];
+const nav=document.getElementById('nav');
+
+// build nav dots
+slides.forEach((s,i)=>{
+  const a=document.createElement('a');
+  a.href='#';a.title=s.dataset.name||('Slide '+(i+1));
+  a.addEventListener('click',e=>{e.preventDefault();go(i)});
+  nav.appendChild(a);
+});
+const dots=[...nav.children];
+
+// reveal + active dot
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-anim]').forEach(el=>el.classList.add('in'));
+      const idx=slides.indexOf(en.target);
+      dots.forEach((d,i)=>d.classList.toggle('active',i===idx));
+      // count-up
+      en.target.querySelectorAll('[data-count]').forEach(runCount);
+    }
+  });
+},{threshold:.45});
+slides.forEach(s=>io.observe(s));
+
+function runCount(el){
+  if(el.dataset.done)return; el.dataset.done=1;
+  const end=parseInt(el.dataset.count,10);
+  const pre=el.dataset.prefix||'', suf=el.dataset.suffix||'';
+  const dur=1100, t0=performance.now(), neg=end<0;
+  function tick(t){
+    const p=Math.min((t-t0)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    const val=Math.round(end*e);
+    el.textContent=pre+val+suf;
+    if(p<1)requestAnimationFrame(tick);else el.textContent=pre+end+suf;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ----- horizontal navigation -----
+let cur=0, animating=false;
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});
+}
+deck.addEventListener('scroll',()=>{cur=Math.round(deck.scrollLeft/window.innerWidth)},{passive:true});
+
+// mouse wheel (vertical) -> move along X
+deck.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return; // trackpad horizontal: let native handle
+  e.preventDefault();
+  if(animating||Math.abs(e.deltaY)<6)return;
+  animating=true;
+  go(cur+(e.deltaY>0?1:-1));
+  setTimeout(()=>animating=false,720);
+},{passive:false});
+
+// keyboard
+window.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==='Home'){e.preventDefault();go(0)}
+  if(e.key==='End'){e.preventDefault();go(slides.length-1)}
+});
+</script>
+</body>
+</html>
